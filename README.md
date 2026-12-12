@@ -1,4 +1,4 @@
-# Snip: a link shortener built from small services
+﻿# Snip: a link shortener built from small services
 
 Snip turns long addresses into short links such as `/r/k3X9pQ`, redirects visitors to the original address and counts every click. It is the application for the home assignments of the course Containerized Architecture (SEEU, 2026/2027).
 
@@ -42,8 +42,8 @@ Three rules of the design matter for deployment:
 
 | Service | Folder | Kind | Port | Talks to |
 |---|---|---|---|---|
-| gateway | services/gateway | nginx reverse proxy | 80 | web, links, redirect, analytics |
-| web | services/web | React app, static files | 80 | (none; the browser calls the gateway) |
+| gateway | services/gateway | nginx reverse proxy | 8080 | web, links, redirect, analytics |
+| web | services/web | React app, static files | 8080 | (none; the browser calls the gateway) |
 | links | services/links | FastAPI | 8000 | links-db |
 | redirect | services/redirect | FastAPI | 8000 | redis, links |
 | analytics | services/analytics | FastAPI | 8000 | analytics-db, redis |
@@ -142,3 +142,180 @@ python3 tools/loadgen.py --url http://localhost:8080 --seconds 30 --workers 20
 ## About the Dockerfiles
 
 Every service folder contains a Dockerfile that builds a working image. They were written quickly and contain several common mistakes: they are large, slow to rebuild, insecure, or behave badly when stopped. Improving them is part of Home Assignment 1.
+
+
+---
+
+## Running the complete application with Docker Compose
+
+### Prerequisites
+
+Install the following:
+
+- Docker Desktop with Docker Compose v2.
+- Git, to clone the repository.
+- Python 3, only if you want to use the load generator.
+
+### 1. Clone the repository
+
+```powershell
+git clone <YOUR-REPOSITORY-URL>
+cd <YOUR-REPOSITORY-FOLDER>
+```
+
+### 2. Configure environment variables
+
+Create your local `.env` file from the example:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Review `.env` and adjust the project name, published port, cache TTL, retention period, and replica counts if needed.
+
+The `.env` file contains deployment-specific configuration and must not be committed.
+
+### 3. Generate database secrets
+
+Generate two independent database passwords:
+
+```powershell
+.\tools\init-secrets.ps1
+```
+
+The script creates:
+
+- `secrets/links_db_password`
+- `secrets/analytics_db_password`
+
+Each password is generated using a cryptographically secure random number generator. Existing secret files are never overwritten.
+
+Keep the `secrets` directory private. Never commit it to Git.
+
+### 4. Build and start the application
+
+Build all seven application images and start the complete deployment:
+
+```powershell
+docker compose up --build -d
+```
+
+Docker Compose also pulls the PostgreSQL and Redis images when necessary.
+
+Check the containers:
+
+```powershell
+docker compose ps
+```
+
+Wait until the services report healthy status.
+
+### 5. Open the application
+
+Open the following address in your browser:
+
+```text
+http://localhost:20000
+```
+
+The port is controlled by `APP_PORT` in `.env`. Use your configured port if it differs from `20000`.
+
+Only the gateway publishes a host port. The other application services and databases communicate over private Docker networks.
+
+### 6. Run the optional cleanup job
+
+The cleanup service is an on-demand maintenance task. It is not started with the normal application deployment.
+
+Run it with:
+
+```powershell
+docker compose --profile maintenance run --rm cleanup
+```
+
+It removes expired links and raw click records older than `RETENTION_DAYS`. Daily click aggregates are retained.
+
+### 7. Inspect logs and service status
+
+Show the status of all services:
+
+```powershell
+docker compose ps
+```
+
+Follow logs:
+
+```powershell
+docker compose logs -f
+```
+
+View logs for a specific service:
+
+```powershell
+docker compose logs -f redirect
+```
+
+Stop viewing logs with `Ctrl+C`.
+
+### 8. Stop the application
+
+Stop and remove the containers and Compose networks:
+
+```powershell
+docker compose down
+```
+
+Named database and Redis volumes are preserved, so data remains available when the application is started again.
+
+**Important:** Do not use `docker compose down -v` unless you intentionally want to delete persistent data.
+
+To start the application again:
+
+```powershell
+docker compose up -d
+```
+
+### Docker Compose deployment design
+
+The deployment consists of ten services:
+
+- Gateway and web frontend.
+- Links API and its PostgreSQL database.
+- Redirect API.
+- Analytics API and its PostgreSQL database.
+- Analytics workers.
+- Redis.
+- On-demand cleanup job.
+
+The deployment uses separate internal Docker networks to restrict communication between services. The links database is accessible only to the links service. The analytics database is accessible only to analytics and its workers.
+
+PostgreSQL credentials are supplied through Docker secrets rather than hardcoded environment variables. Database data is stored in named volumes. Redis uses append-only file persistence with `appendfsync everysec`.
+
+The redirect and analytics-worker replica counts are configurable through `.env`.
+
+### Load testing
+
+The included load generator can simulate concurrent requests:
+
+```powershell
+python .\tools\loadgen.py --url http://localhost:20000 --seconds 30 --workers 20
+```
+
+Change the URL port if you changed `APP_PORT` in `.env`.
+
+---
+
+## Docker image optimization
+
+The seven application images were optimized as part of Home Assignment 1.
+
+The improvements include:
+
+- Smaller pinned base images.
+- Dependency-layer caching.
+- Multi-stage builds for the React frontend.
+- Non-root users with fixed numeric IDs.
+- Improved graceful shutdown behavior.
+- `.dockerignore` files to reduce build context size.
+- Removal of unnecessary development dependencies and startup scripts.
+
+Before-and-after measurements, container user checks, rebuild timings, and shutdown timings are documented in the `evidence/` directory.

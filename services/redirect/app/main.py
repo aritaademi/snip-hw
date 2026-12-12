@@ -10,6 +10,7 @@ import redis.asyncio as aioredis
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
+from contextlib import asynccontextmanager
 
 from .common import HOSTNAME, VERSION, add_metrics_middleware, env, env_int, secret
 
@@ -32,7 +33,21 @@ cache = aioredis.Redis(host=env("REDIS_HOST", "redis"), port=env_int("REDIS_PORT
                        decode_responses=True, socket_timeout=1, socket_connect_timeout=1)
 http = httpx.AsyncClient(base_url=LINKS_URL, timeout=2.0)
 
-app = FastAPI(title="Snip redirect service", docs_url=None, redoc_url=None)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # The service runs normally while the application is active.
+    yield
+
+    # Release outgoing HTTP and Redis connections during shutdown.
+    await http.aclose()
+    await cache.aclose()
+
+app = FastAPI(
+    title="Snip redirect service",
+    docs_url=None,
+    redoc_url=None,
+    lifespan=lifespan,
+)
 add_metrics_middleware(app, SERVICE)
 
 
@@ -133,6 +148,7 @@ async def follow(code: str, request: Request):
         link, cache_result = await lookup(code)
     except HTTPException:
         REDIRECTS.labels("error").inc()
+        raise
         return page(503, "Try again in a moment", "The link service is not reachable right now.")
     if link is None:
         REDIRECTS.labels("not_found").inc()

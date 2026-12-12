@@ -108,7 +108,7 @@ def main():
                 log.info("claimed %s abandoned events", len(claimed))
                 store(conn, claimed)
             # then new events
-            resp = r.xreadgroup(GROUP, CONSUMER, {STREAM: ">"}, count=BATCH_SIZE, block=5000)
+            resp = r.xreadgroup(GROUP, CONSUMER, {STREAM: ">"}, count=BATCH_SIZE, block=500)
             for _stream, messages in resp or []:
                 store(conn, messages)
                 log.info("stored %s events", len(messages))

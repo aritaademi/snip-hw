@@ -1,0 +1,375 @@
+﻿name: ${PROJECT:-snip}
+
+# Shared logging configuration for all containers.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+
+  # --------------------------------------------------
+  # 1. GATEWAY - the only publicly accessible service
+  # --------------------------------------------------
+  gateway:
+    image: snip-gateway:${TAG:-dev}
+    build:
+      context: ./services/gateway
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      DNS_RESOLVER: 127.0.0.11
+      WEB_UPSTREAM: web:8080
+      LINKS_UPSTREAM: links:8000
+      REDIRECT_UPSTREAM: redirect:8000
+      ANALYTICS_UPSTREAM: analytics:8000
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+    networks:
+      - edge
+      - gw-web
+      - gw-links
+      - gw-redirect
+      - gw-analytics
+    depends_on:
+      web:
+        condition: service_healthy
+      links:
+        condition: service_healthy
+      redirect:
+        condition: service_healthy
+      analytics:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 2. WEB - React frontend served by Nginx
+  # --------------------------------------------------
+  web:
+    image: snip-web:${TAG:-dev}
+    build:
+      context: ./services/web
+    networks:
+      - gw-web
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 3. LINKS - owns links-db
+  # --------------------------------------------------
+  links:
+    image: snip-links:${TAG:-dev}
+    build:
+      context: ./services/links
+    environment:
+      DB_HOST: links-db
+      DB_PORT: "5432"
+      DB_NAME: ${LINKS_DB_NAME:-links_db}
+      DB_USER: ${LINKS_DB_USER:-links_user}
+      DB_PASSWORD_FILE: /run/secrets/links_db_password
+      CODE_LENGTH: ${CODE_LENGTH:-6}
+      DEFAULT_EXPIRY_DAYS: "0"
+      LOG_LEVEL: INFO
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+    secrets:
+      - links_db_password
+    networks:
+      - gw-links
+      - links-db-net
+      - links-redirect
+      - links-cleanup
+    depends_on:
+      links-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 4. REDIRECT - resolves short links and publishes clicks
+  # --------------------------------------------------
+  redirect:
+    image: snip-redirect:${TAG:-dev}
+    build:
+      context: ./services/redirect
+    environment:
+      LINKS_URL: http://links:8000
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      CACHE_TTL_SECONDS: ${CACHE_TTL:-30}
+      STREAM_NAME: clicks
+      STREAM_MAXLEN: "100000"
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      LOG_LEVEL: INFO
+    networks:
+      - gw-redirect
+      - links-redirect
+      - redirect-redis
+    deploy:
+      replicas: ${REDIRECT_REPLICAS:-3}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 5. ANALYTICS - owns analytics-db
+  # --------------------------------------------------
+  analytics:
+    image: snip-analytics:${TAG:-dev}
+    build:
+      context: ./services/analytics
+    environment:
+      DB_HOST: analytics-db
+      DB_PORT: "5432"
+      DB_NAME: ${ANALYTICS_DB_NAME:-analytics_db}
+      DB_USER: ${ANALYTICS_DB_USER:-analytics_user}
+      DB_PASSWORD_FILE: /run/secrets/analytics_db_password
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      STREAM_NAME: clicks
+      GROUP_NAME: analytics
+      LOG_LEVEL: INFO
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+    secrets:
+      - analytics_db_password
+    networks:
+      - gw-analytics
+      - analytics-db-net
+      - analytics-redis
+      - analytics-cleanup
+    depends_on:
+      analytics-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 6. ANALYTICS WORKER - consumes Redis click events
+  # --------------------------------------------------
+  analytics-worker:
+    image: snip-analytics-worker:${TAG:-dev}
+    build:
+      context: ./services/analytics-worker
+    environment:
+      DB_HOST: analytics-db
+      DB_PORT: "5432"
+      DB_NAME: ${ANALYTICS_DB_NAME:-analytics_db}
+      DB_USER: ${ANALYTICS_DB_USER:-analytics_user}
+      DB_PASSWORD_FILE: /run/secrets/analytics_db_password
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      STREAM_NAME: clicks
+      GROUP_NAME: analytics
+      BATCH_SIZE: "100"
+      PROCESSING_DELAY_MS: "0"
+      CLAIM_IDLE_MS: "60000"
+      PORT: "8001"
+      LOG_LEVEL: INFO
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+    secrets:
+      - analytics_db_password
+    networks:
+      - analytics-db-net
+      - analytics-redis
+    depends_on:
+      analytics-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      replicas: ${WORKER_REPLICAS:-2}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 7. CLEANUP - on-demand batch job; no database access
+  # --------------------------------------------------
+  cleanup:
+    image: snip-cleanup:${TAG:-dev}
+    build:
+      context: ./services/cleanup
+    environment:
+      LINKS_URL: http://links:8000
+      ANALYTICS_URL: http://analytics:8000
+      RETENTION_DAYS: ${RETENTION_DAYS:-28}
+      LOG_LEVEL: INFO
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+    networks:
+      - links-cleanup
+      - analytics-cleanup
+    depends_on:
+      links:
+        condition: service_healthy
+      analytics:
+        condition: service_healthy
+    profiles:
+      - maintenance
+    restart: "no"
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 8. LINKS DATABASE - accessible only by Links
+  # --------------------------------------------------
+  links-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${LINKS_DB_NAME:-links_db}
+      POSTGRES_USER: ${LINKS_DB_USER:-links_user}
+      POSTGRES_PASSWORD_FILE: /run/secrets/links_db_password
+    secrets:
+      - links_db_password
+    volumes:
+      - links-db-data:/var/lib/postgresql/data
+    networks:
+      - links-db-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 9. ANALYTICS DATABASE - accessible by Analytics/Worker
+  # --------------------------------------------------
+  analytics-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${ANALYTICS_DB_NAME:-analytics_db}
+      POSTGRES_USER: ${ANALYTICS_DB_USER:-analytics_user}
+      POSTGRES_PASSWORD_FILE: /run/secrets/analytics_db_password
+    secrets:
+      - analytics_db_password
+    volumes:
+      - analytics-db-data:/var/lib/postgresql/data
+    networks:
+      - analytics-db-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------------------
+  # 10. REDIS - cache and persistent click-event stream
+  # --------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - redis-data:/data
+    networks:
+      - redirect-redis
+      - analytics-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+    logging: *default-logging
+
+# ----------------------------------------------------
+# Named volumes: data survives container replacement
+# ----------------------------------------------------
+volumes:
+  links-db-data:
+  analytics-db-data:
+  redis-data:
+
+# ----------------------------------------------------
+# Database passwords are mounted as Docker secrets
+# ----------------------------------------------------
+secrets:
+  links_db_password:
+    file: ./secrets/links_db_password
+  analytics_db_password:
+    file: ./secrets/analytics_db_password
+
+# ----------------------------------------------------
+# Networks: isolate communication between components
+# ----------------------------------------------------
+networks:
+  edge:
+
+  gw-web:
+    internal: true
+  gw-links:
+    internal: true
+  gw-redirect:
+    internal: true
+  gw-analytics:
+    internal: true
+
+  links-db-net:
+    internal: true
+  links-redirect:
+    internal: true
+  links-cleanup:
+    internal: true
+
+  analytics-db-net:
+    internal: true
+  analytics-redis:
+    internal: true
+  redirect-redis:
+    internal: true
+  analytics-cleanup:
+    internal: true

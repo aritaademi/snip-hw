@@ -3,7 +3,7 @@
 # when the container starts (envsubst on /etc/nginx/templates/*.template).
 
 server {
-    listen 80;
+    listen 8080;
 
     # Look up service names again every 10 s, so new replicas are found.
     resolver ${DNS_RESOLVER} valid=10s ipv6=off;
