@@ -1,4 +1,4 @@
-﻿# Snip: a link shortener built from small services
+# Snip: a link shortener built from small services
 
 Snip turns long addresses into short links such as `/r/k3X9pQ`, redirects visitors to the original address and counts every click. It is the application for the home assignments of the course Containerized Architecture (SEEU, 2026/2027).
 
