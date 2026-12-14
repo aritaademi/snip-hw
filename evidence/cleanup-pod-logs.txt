@@ -1,0 +1,1 @@
+2026-12-14 18:04:39,958 cleanup INFO expired links deleted: 0; raw clicks older than 28 days deleted: 0

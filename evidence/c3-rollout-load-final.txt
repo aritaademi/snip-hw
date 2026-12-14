@@ -1,0 +1,10 @@
+20 workers for 60 s against http://127.0.0.1:52143/r/<code> (5 codes)
+
+requests: 5199  (87/s)   p50 164 ms   p95 558 ms
+status codes: {302: 2290, 502: 2894, 503: 11, 'error': 4}
+served by:
+  ?                                        2894
+  redirect/redirect-cfbbf75f6-cgv9w        848
+  redirect/redirect-cfbbf75f6-vg6cp        821
+  redirect/redirect-cfbbf75f6-44hx5        632
+  -                                        4

@@ -1,0 +1,2 @@
+NAME             ADDRESSTYPE   PORTS   ENDPOINTS                             AGE
+redirect-9mznr   IPv4          8000    10.244.0.34,10.244.0.37,10.244.0.36   13m

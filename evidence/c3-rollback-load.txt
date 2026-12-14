@@ -1,0 +1,8 @@
+20 workers for 60 s against http://127.0.0.1:52143/r/<code> (5 codes)
+
+requests: 5920  (99/s)   p50 171 ms   p95 416 ms
+status codes: {302: 5910, 503: 10}
+served by:
+  redirect/redirect-58b5bdc7bb-zbb56       2034
+  redirect/redirect-58b5bdc7bb-kpbt2       1955
+  redirect/redirect-58b5bdc7bb-267bw       1931

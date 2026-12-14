@@ -1,0 +1,27 @@
+Fresh Kubernetes deployment test
+Date: 2026-12-14
+Namespace: snip-s0711
+
+Time until all nine Deployments became Available: 21.75 seconds.
+
+Important distinction:
+The Available condition did not mean every requested replica was ready.
+The analytics-worker Deployment initially had only 1 of 2 replicas ready.
+
+All nine Deployments eventually reached their desired replica counts.
+The final status was 2/2, 1/1, or 3/3 as configured.
+
+Observed startup restarts:
+- links: 2 restarts per Pod.
+- analytics: 1 and 2 restarts.
+- analytics-worker: 2 restarts per Pod.
+- Database, Redis, gateway, web, and redirect Pods: 0 restarts.
+
+The previous analytics-worker log showed a PostgreSQL connection refused
+error because the database was not yet accepting connections.
+
+Kubernetes restarted the failed containers, and they subsequently became Ready.
+
+This demonstrates that kubectl apply does not guarantee application startup
+ordering based on database readiness. The manifests do not configure
+readiness probes or database dependency orchestration.

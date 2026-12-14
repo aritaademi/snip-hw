@@ -1,0 +1,6 @@
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-12-14 18:59:56,420 links INFO schema ready, code length 6, default expiry 0 days
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     10.244.0.44:53062 - "GET /api/links HTTP/1.0" 200 OK

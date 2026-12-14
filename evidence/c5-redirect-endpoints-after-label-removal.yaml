@@ -1,0 +1,71 @@
+apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.244.0.65
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: minikube
+    targetRef:
+      kind: Pod
+      name: redirect-cfbbf75f6-xxh8z
+      namespace: snip-s0711
+      uid: 4a504a26-7ddb-4eef-9334-0bf433f109ca
+  - addresses:
+    - 10.244.0.68
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: minikube
+    targetRef:
+      kind: Pod
+      name: redirect-cfbbf75f6-wfknt
+      namespace: snip-s0711
+      uid: aec22402-2142-42d2-a9bd-b489575c9fb5
+  - addresses:
+    - 10.244.0.81
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: minikube
+    targetRef:
+      kind: Pod
+      name: redirect-cfbbf75f6-2jlkb
+      namespace: snip-s0711
+      uid: edf9ca2a-a299-405e-87cb-e3d68f9e0f1c
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-14T19:24:26Z"
+    creationTimestamp: "2026-12-14T18:13:11Z"
+    generateName: redirect-
+    generation: 76
+    labels:
+      app.kubernetes.io/name: redirect
+      app.kubernetes.io/part-of: snip
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: redirect
+    name: redirect-9mznr
+    namespace: snip-s0711
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: redirect
+      uid: 6c01c223-0cf0-4234-a42f-f3f68a90b86d
+    resourceVersion: "57924"
+    uid: e1487e0b-3f4c-4acb-9706-1c242ba6961c
+  ports:
+  - name: http
+    port: 8000
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""

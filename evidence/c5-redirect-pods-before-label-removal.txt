@@ -1,0 +1,4 @@
+NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES   LABELS
+redirect-cfbbf75f6-kpmg6   1/1     Running   0          25m   10.244.0.69   minikube   <none>           <none>            app.kubernetes.io/name=redirect,app.kubernetes.io/part-of=snip,pod-template-hash=cfbbf75f6
+redirect-cfbbf75f6-wfknt   1/1     Running   0          26m   10.244.0.68   minikube   <none>           <none>            app.kubernetes.io/name=redirect,app.kubernetes.io/part-of=snip,pod-template-hash=cfbbf75f6
+redirect-cfbbf75f6-xxh8z   1/1     Running   0          35m   10.244.0.65   minikube   <none>           <none>            app.kubernetes.io/name=redirect,app.kubernetes.io/part-of=snip,pod-template-hash=cfbbf75f6

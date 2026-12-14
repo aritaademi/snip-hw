@@ -1,0 +1,8 @@
+{
+    "service":  "links",
+    "host":  "links-86f6646c4f-clx6g",
+    "version":  "1.0.1",
+    "database":  "ok",
+    "links":  2,
+    "code_length":  6
+}

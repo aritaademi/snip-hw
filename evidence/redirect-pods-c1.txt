@@ -1,0 +1,4 @@
+NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+redirect-cfbbf75f6-dpmzb   1/1     Running   0          13m   10.244.0.37   minikube   <none>           <none>
+redirect-cfbbf75f6-h8xrw   1/1     Running   0          13m   10.244.0.34   minikube   <none>           <none>
+redirect-cfbbf75f6-lcblh   1/1     Running   0          13m   10.244.0.36   minikube   <none>           <none>

@@ -1,0 +1,2 @@
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                SELECTOR
+redirect   3/3     3            3           27m   redirect     snip-redirect:1.0.2   app.kubernetes.io/name=redirect

@@ -1,0 +1,11 @@
+Kubernetes gateway verification
+Gateway URL: http://127.0.0.1:52143
+
+Frontend: HTTP 200 OK
+Links Service: database ok, version 1.0.1, code length 6
+Redirect Service: Redis ok, Links Service ok, cache TTL 30 seconds
+Analytics Service: database ok, Redis ok, workers 2
+Initial links: 0
+Initial stored clicks: 0
+
+All four gateway tests passed.

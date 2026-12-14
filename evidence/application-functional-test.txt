@@ -1,0 +1,27 @@
+Kubernetes application functional test
+
+Five links created successfully:
+Bmk6Q0 - https://www.google.com
+oIFUAP - https://www.wikipedia.org
+rzdKbh - https://www.github.com
+cB3B9T - https://www.youtube.com
+V6bM2B - https://www.python.org
+
+Links Service:
+- Database: ok
+- Links stored: 5
+- Code length: 6
+
+Redirect testing:
+- Four requests explicitly returned HTTP 302.
+- All five showed their correct Location header.
+- Requests were handled by two different Redirect Pods.
+
+Analytics:
+- Clicks stored: 5
+- Redis stream length: 5
+- Backlog: 0
+- Workers: 2
+
+The complete link creation, redirect, event publishing, and analytics
+processing pipeline was verified.

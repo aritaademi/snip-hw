@@ -1,0 +1,4 @@
+NAME                        READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+redirect-58b5bdc7bb-4bpbl   1/1     Running   0          2m4s   10.244.0.51   minikube   <none>           <none>
+redirect-58b5bdc7bb-7lfzc   1/1     Running   0          117s   10.244.0.53   minikube   <none>           <none>
+redirect-58b5bdc7bb-x9xm7   1/1     Running   0          2m     10.244.0.52   minikube   <none>           <none>

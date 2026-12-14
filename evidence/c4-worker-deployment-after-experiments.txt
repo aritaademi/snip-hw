@@ -1,0 +1,2 @@
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS         IMAGES                        SELECTOR
+analytics-worker   2/2     2            2           70m   analytics-worker   snip-analytics-worker:1.0.1   app.kubernetes.io/name=analytics-worker

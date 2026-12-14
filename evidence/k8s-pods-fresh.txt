@@ -1,0 +1,17 @@
+NAME                                READY   STATUS    RESTARTS        AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+analytics-5dbff749dd-hxwn5          1/1     Running   1 (3m1s ago)    4m3s    10.244.0.35   minikube   <none>           <none>
+analytics-5dbff749dd-s2225          1/1     Running   2 (2m44s ago)   4m3s    10.244.0.38   minikube   <none>           <none>
+analytics-db-589c9747c7-ft6hv       1/1     Running   0               4m4s    10.244.0.30   minikube   <none>           <none>
+analytics-worker-59988ffd4c-cs77n   1/1     Running   2 (2m54s ago)   4m2s    10.244.0.39   minikube   <none>           <none>
+analytics-worker-59988ffd4c-vnbpn   1/1     Running   2 (2m55s ago)   4m1s    10.244.0.40   minikube   <none>           <none>
+gateway-86d44c566c-hjt2h            1/1     Running   0               3m59s   10.244.0.43   minikube   <none>           <none>
+gateway-86d44c566c-v4v6q            1/1     Running   0               3m59s   10.244.0.44   minikube   <none>           <none>
+links-db-69fbddd5ff-fqd6b           1/1     Running   0               4m5s    10.244.0.29   minikube   <none>           <none>
+links-ff8d8cc87-4zllr               1/1     Running   2 (2m49s ago)   4m4s    10.244.0.33   minikube   <none>           <none>
+links-ff8d8cc87-kjvdp               1/1     Running   2 (2m45s ago)   4m4s    10.244.0.31   minikube   <none>           <none>
+redirect-cfbbf75f6-dpmzb            1/1     Running   0               4m4s    10.244.0.37   minikube   <none>           <none>
+redirect-cfbbf75f6-h8xrw            1/1     Running   0               4m4s    10.244.0.34   minikube   <none>           <none>
+redirect-cfbbf75f6-lcblh            1/1     Running   0               4m4s    10.244.0.36   minikube   <none>           <none>
+redis-5dfb5795dc-srmt9              1/1     Running   0               4m4s    10.244.0.32   minikube   <none>           <none>
+web-bfdf7c9df-98nbk                 1/1     Running   0               4m      10.244.0.41   minikube   <none>           <none>
+web-bfdf7c9df-pfnsf                 1/1     Running   0               4m      10.244.0.42   minikube   <none>           <none>

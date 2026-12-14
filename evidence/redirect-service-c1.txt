@@ -1,0 +1,2 @@
+NAME       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+redirect   ClusterIP   10.110.184.221   <none>        8000/TCP   13m   app.kubernetes.io/name=redirect

@@ -1,0 +1,11 @@
+{
+    "service":  "analytics",
+    "host":  "analytics-5dbff749dd-hxwn5",
+    "version":  "1.0.1",
+    "clicks_stored":  26162,
+    "database":  "ok",
+    "redis":  "ok",
+    "stream_length":  26162,
+    "backlog":  0,
+    "workers":  8
+}

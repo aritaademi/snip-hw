@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/app/main.py", line 132, in <module>
+    main()
+  File "/app/app/main.py", line 96, in main
+    conn = psycopg.connect(pg_dsn(), autocommit=True)   # fail fast if the database is down
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/psycopg/connection.py", line 119, in connect
+    raise last_ex.with_traceback(None)
+psycopg.OperationalError: connection failed: connection to server at "10.107.115.254", port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?

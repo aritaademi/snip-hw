@@ -1,0 +1,10 @@
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS         IMAGES                        SELECTOR
+analytics          2/2     2            2           4m3s    analytics          snip-analytics:1.0.1          app.kubernetes.io/name=analytics
+analytics-db       1/1     1            1           4m5s    postgres           postgres:16-alpine            app.kubernetes.io/name=analytics-db
+analytics-worker   2/2     2            2           4m2s    analytics-worker   snip-analytics-worker:1.0.1   app.kubernetes.io/name=analytics-worker
+gateway            2/2     2            2           3m59s   gateway            snip-gateway:1.0.1            app.kubernetes.io/name=gateway
+links              2/2     2            2           4m4s    links              snip-links:1.0.1              app.kubernetes.io/name=links
+links-db           1/1     1            1           4m5s    postgres           postgres:16-alpine            app.kubernetes.io/name=links-db
+redirect           3/3     3            3           4m4s    redirect           snip-redirect:1.0.1           app.kubernetes.io/name=redirect
+redis              1/1     1            1           4m4s    redis              redis:7-alpine                app.kubernetes.io/name=redis
+web                2/2     2            2           4m      web                snip-web:1.0.1                app.kubernetes.io/name=web

@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"labels":{"app.kubernetes.io/name":"redirect","app.kubernetes.io/part-of":"snip"},"name":"redirect","namespace":"snip-s0711"},"spec":{"ports":[{"name":"http","port":8000,"protocol":"TCP","targetPort":"http"}],"selector":{"app.kubernetes.io/name":"redirect"},"type":"ClusterIP"}}
+  creationTimestamp: "2026-12-14T18:13:11Z"
+  labels:
+    app.kubernetes.io/name: redirect
+    app.kubernetes.io/part-of: snip
+  name: redirect
+  namespace: snip-s0711
+  resourceVersion: "52471"
+  uid: 6c01c223-0cf0-4234-a42f-f3f68a90b86d
+spec:
+  clusterIP: 10.110.184.221
+  clusterIPs:
+  - 10.110.184.221
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 8000
+    protocol: TCP
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: redirect
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}

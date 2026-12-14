@@ -1,0 +1,13 @@
+C2 BASELINE LOAD TEST
+Date: 2026-12-14
+Replicas: 3
+Duration: 30 seconds
+Workers: 20
+Requests: 2821
+Throughput: 94 requests/second
+p50 latency: 186 ms
+p95 latency: 407 ms
+Status codes: 302 = 2821
+redirect-cfbbf75f6-lcblh: 952
+redirect-cfbbf75f6-h8xrw: 940
+redirect-cfbbf75f6-dpmzb: 929

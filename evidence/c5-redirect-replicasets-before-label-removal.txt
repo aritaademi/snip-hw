@@ -1,0 +1,5 @@
+NAME                  DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                SELECTOR
+redirect-58b5bdc7bb   0         0         0       45m   redirect     snip-redirect:1.0.2   app.kubernetes.io/name=redirect,pod-template-hash=58b5bdc7bb
+redirect-744c889767   0         0         0       46m   redirect     snip-redirect:1.0.2   app.kubernetes.io/name=redirect,pod-template-hash=744c889767
+redirect-9f669b64f    0         0         0       36m   redirect     snip-redirect:1.0.1   app.kubernetes.io/name=redirect,pod-template-hash=9f669b64f
+redirect-cfbbf75f6    3         3         3       71m   redirect     snip-redirect:1.0.1   app.kubernetes.io/name=redirect,pod-template-hash=cfbbf75f6

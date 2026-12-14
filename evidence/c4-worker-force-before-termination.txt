@@ -1,0 +1,6 @@
+2026-12-14 19:12:48,826 worker INFO consumer analytics-worker-7bd8b7cdc7-w7xpf in group analytics, batch 100, delay 200 ms
+2026-12-14 19:16:39,744 worker INFO stored 1 events
+2026-12-14 19:16:41,435 worker INFO stored 4 events
+2026-12-14 19:16:47,728 worker INFO stored 20 events
+2026-12-14 19:17:18,764 worker INFO stored 100 events
+2026-12-14 19:17:59,324 worker INFO stored 100 events

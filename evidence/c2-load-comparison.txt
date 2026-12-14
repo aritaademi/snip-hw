@@ -1,0 +1,27 @@
+C2 LOAD TEST COMPARISON
+Date: 2026-12-14
+Duration: 30 seconds per test
+Workers: 20
+
+BASELINE - 3 REPLICAS
+Requests: 2821
+Throughput: 94 requests/second
+p50: 186 ms
+p95: 407 ms
+HTTP 302: 2821
+Pods receiving traffic: 3
+
+SCALED - 5 REPLICAS
+Requests: 2707
+Throughput: 90 requests/second
+p50: 190 ms
+p95: 501 ms
+HTTP 302: 2707
+Pods receiving traffic: 5
+
+CONCLUSION
+The Kubernetes Service automatically registered the additional
+redirect Pods and distributed requests across all five endpoints.
+All requests returned HTTP 302. However, adding replicas did not
+improve throughput in this single-node Minikube environment.
+More replicas do not automatically provide more CPU or memory.

@@ -1,0 +1,2 @@
+NAME    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES             SELECTOR
+links   2/2     2            2           53m   links        snip-links:1.0.1   app.kubernetes.io/name=links

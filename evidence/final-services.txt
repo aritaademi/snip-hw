@@ -1,0 +1,10 @@
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+analytics          ClusterIP   10.104.136.136   <none>        8000/TCP         76m   app.kubernetes.io/name=analytics
+analytics-db       ClusterIP   10.107.115.254   <none>        5432/TCP         76m   app.kubernetes.io/name=analytics-db
+analytics-worker   ClusterIP   10.105.219.178   <none>        8001/TCP         76m   app.kubernetes.io/name=analytics-worker
+gateway            NodePort    10.109.8.102     <none>        8080:30711/TCP   76m   app.kubernetes.io/name=gateway
+links              ClusterIP   10.111.220.113   <none>        8000/TCP         76m   app.kubernetes.io/name=links
+links-db           ClusterIP   10.98.244.167    <none>        5432/TCP         76m   app.kubernetes.io/name=links-db
+redirect           ClusterIP   10.110.184.221   <none>        8000/TCP         76m   app.kubernetes.io/name=redirect
+redis              ClusterIP   10.105.243.5     <none>        6379/TCP         76m   app.kubernetes.io/name=redis
+web                ClusterIP   10.106.238.226   <none>        8080/TCP         76m   app.kubernetes.io/name=web

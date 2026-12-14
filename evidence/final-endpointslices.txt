@@ -1,0 +1,10 @@
+NAME                     ADDRESSTYPE   PORTS   ENDPOINTS                             AGE
+analytics-db-jv592       IPv4          5432    10.244.0.30                           76m
+analytics-qpdb2          IPv4          8000    10.244.0.35,10.244.0.38               76m
+analytics-worker-tfqh8   IPv4          8001    10.244.0.79,10.244.0.80               76m
+gateway-95jw6            IPv4          8080    10.244.0.43,10.244.0.44               76m
+links-db-ktn58           IPv4          5432    10.244.0.72                           76m
+links-fdxjp              IPv4          8000    10.244.0.73,10.244.0.74               76m
+redirect-9mznr           IPv4          8000    10.244.0.65,10.244.0.68,10.244.0.81   76m
+redis-lrgzv              IPv4          6379    10.244.0.32                           76m
+web-m4xv4                IPv4          8080    10.244.0.41,10.244.0.42               76m

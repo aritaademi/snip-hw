@@ -1,4 +1,4 @@
-﻿# Cleanup Service Test Evidence
+# Cleanup Service Test Evidence
 
 ## 1. Purpose
 

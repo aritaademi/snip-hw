@@ -1,0 +1,349 @@
+Name:                   analytics
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:12 +0100
+Labels:                 app.kubernetes.io/name=analytics
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=analytics
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=analytics
+           app.kubernetes.io/part-of=snip
+  Containers:
+   analytics:
+    Image:      snip-analytics:1.0.1
+    Port:       8000/TCP (http)
+    Host Port:  0/TCP (http)
+    Environment:
+      DB_HOST:      analytics-db
+      DB_PORT:      5432
+      DB_NAME:      analytics_db
+      DB_USER:      analytics_user
+      DB_PASSWORD:  snip-analytics-dev-only-0711
+      REDIS_HOST:   redis
+      REDIS_PORT:   6379
+      STREAM_NAME:  clicks
+      GROUP_NAME:   analytics
+      APP_VERSION:  1.0.1
+      LOG_LEVEL:    INFO
+    Mounts:         <none>
+  Volumes:          <none>
+  Node-Selectors:   <none>
+  Tolerations:      <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Progressing    True    NewReplicaSetAvailable
+  Available      True    MinimumReplicasAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   analytics-5dbff749dd (2/2 replicas created)
+
+
+Name:                   analytics-db
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:10 +0100
+Labels:                 app.kubernetes.io/name=analytics-db
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=analytics-db
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=analytics-db
+  Containers:
+   postgres:
+    Image:      postgres:16-alpine
+    Port:       5432/TCP (postgres)
+    Host Port:  0/TCP (postgres)
+    Environment:
+      POSTGRES_DB:        analytics_db
+      POSTGRES_USER:      analytics_user
+      POSTGRES_PASSWORD:  snip-analytics-dev-only-0711
+    Mounts:               <none>
+  Volumes:                <none>
+  Node-Selectors:         <none>
+  Tolerations:            <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   analytics-db-589c9747c7 (1/1 replicas created)
+
+
+Name:                   analytics-worker
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:13 +0100
+Labels:                 app.kubernetes.io/name=analytics-worker
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=analytics-worker
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=analytics-worker
+           app.kubernetes.io/part-of=snip
+  Containers:
+   analytics-worker:
+    Image:      snip-analytics-worker:1.0.1
+    Port:       8001/TCP (http)
+    Host Port:  0/TCP (http)
+    Environment:
+      DB_HOST:              analytics-db
+      DB_PORT:              5432
+      DB_NAME:              analytics_db
+      DB_USER:              analytics_user
+      DB_PASSWORD:          snip-analytics-dev-only-0711
+      REDIS_HOST:           redis
+      REDIS_PORT:           6379
+      STREAM_NAME:          clicks
+      GROUP_NAME:           analytics
+      BATCH_SIZE:           100
+      PROCESSING_DELAY_MS:  0
+      CLAIM_IDLE_MS:        60000
+      PORT:                 8001
+      APP_VERSION:          1.0.1
+      LOG_LEVEL:            INFO
+    Mounts:                 <none>
+  Volumes:                  <none>
+  Node-Selectors:           <none>
+  Tolerations:              <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Progressing    True    NewReplicaSetAvailable
+  Available      True    MinimumReplicasAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   analytics-worker-59988ffd4c (2/2 replicas created)
+
+
+Name:                   gateway
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:16 +0100
+Labels:                 app.kubernetes.io/name=gateway
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=gateway
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=gateway
+           app.kubernetes.io/part-of=snip
+  Containers:
+   gateway:
+    Image:      snip-gateway:1.0.1
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Environment:
+      DNS_RESOLVER:        10.96.0.10
+      WEB_UPSTREAM:        web.snip-s0711.svc.cluster.local:8080
+      LINKS_UPSTREAM:      links.snip-s0711.svc.cluster.local:8000
+      REDIRECT_UPSTREAM:   redirect.snip-s0711.svc.cluster.local:8000
+      ANALYTICS_UPSTREAM:  analytics.snip-s0711.svc.cluster.local:8000
+      APP_VERSION:         1.0.1
+      LOG_LEVEL:           INFO
+    Mounts:                <none>
+  Volumes:                 <none>
+  Node-Selectors:          <none>
+  Tolerations:             <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   gateway-86d44c566c (2/2 replicas created)
+
+
+Name:                   links
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:11 +0100
+Labels:                 app.kubernetes.io/name=links
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=links
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=links
+           app.kubernetes.io/part-of=snip
+  Containers:
+   links:
+    Image:      snip-links:1.0.1
+    Port:       8000/TCP (http)
+    Host Port:  0/TCP (http)
+    Environment:
+      DB_HOST:              links-db
+      DB_PORT:              5432
+      DB_NAME:              links_db
+      DB_USER:              links_user
+      DB_PASSWORD:          snip-links-dev-only-0711
+      CODE_LENGTH:          6
+      DEFAULT_EXPIRY_DAYS:  0
+      APP_VERSION:          1.0.1
+      LOG_LEVEL:            INFO
+    Mounts:                 <none>
+  Volumes:                  <none>
+  Node-Selectors:           <none>
+  Tolerations:              <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Progressing    True    NewReplicaSetAvailable
+  Available      True    MinimumReplicasAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   links-ff8d8cc87 (2/2 replicas created)
+
+
+Name:                   links-db
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:10 +0100
+Labels:                 app.kubernetes.io/name=links-db
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=links-db
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=links-db
+  Containers:
+   postgres:
+    Image:      postgres:16-alpine
+    Port:       5432/TCP (postgres)
+    Host Port:  0/TCP (postgres)
+    Environment:
+      POSTGRES_DB:        links_db
+      POSTGRES_USER:      links_user
+      POSTGRES_PASSWORD:  snip-links-dev-only-0711
+    Mounts:               <none>
+  Volumes:                <none>
+  Node-Selectors:         <none>
+  Tolerations:            <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   links-db-69fbddd5ff (1/1 replicas created)
+
+
+Name:                   redirect
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:11 +0100
+Labels:                 app.kubernetes.io/name=redirect
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=redirect
+Replicas:               3 desired | 3 updated | 3 total | 3 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=redirect
+           app.kubernetes.io/part-of=snip
+  Containers:
+   redirect:
+    Image:      snip-redirect:1.0.1
+    Port:       8000/TCP (http)
+    Host Port:  0/TCP (http)
+    Environment:
+      LINKS_URL:          http://links:8000
+      REDIS_HOST:         redis
+      REDIS_PORT:         6379
+      CACHE_TTL_SECONDS:  30
+      STREAM_NAME:        clicks
+      APP_VERSION:        1.0.1
+      LOG_LEVEL:          INFO
+    Mounts:               <none>
+  Volumes:                <none>
+  Node-Selectors:         <none>
+  Tolerations:            <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   redirect-cfbbf75f6 (3/3 replicas created)
+
+
+Name:                   redis
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:11 +0100
+Labels:                 app.kubernetes.io/name=redis
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=redis
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=redis
+  Containers:
+   redis:
+    Image:         redis:7-alpine
+    Port:          6379/TCP (redis)
+    Host Port:     0/TCP (redis)
+    Environment:   <none>
+    Mounts:        <none>
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   redis-5dfb5795dc (1/1 replicas created)
+
+
+Name:                   web
+Namespace:              snip-s0711
+CreationTimestamp:      Mon, 14 Dec 2026 19:13:15 +0100
+Labels:                 app.kubernetes.io/name=web
+                        app.kubernetes.io/part-of=snip
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app.kubernetes.io/name=web
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app.kubernetes.io/name=web
+           app.kubernetes.io/part-of=snip
+  Containers:
+   web:
+    Image:      snip-web:1.0.1
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Environment:
+      APP_VERSION:  1.0.1
+      LOG_LEVEL:    INFO
+    Mounts:         <none>
+  Volumes:          <none>
+  Node-Selectors:   <none>
+  Tolerations:      <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   web-bfdf7c9df (2/2 replicas created)
