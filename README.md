@@ -319,3 +319,228 @@ The improvements include:
 - Removal of unnecessary development dependencies and startup scripts.
 
 Before-and-after measurements, container user checks, rebuild timings, and shutdown timings are documented in the `evidence/` directory.
+
+
+---
+
+## Running the application on Kubernetes
+
+Home Assignment 2 deploys Snip to a local Kubernetes cluster using Minikube. The deployment uses individual Kubernetes Deployments and Services for the application components and their databases.
+
+### Kubernetes architecture
+
+The Kubernetes deployment contains nine Deployments:
+
+| Component | Replicas | Container port | Service type |
+|---|---:|---:|---|
+| gateway | 2 | 8080 | NodePort |
+| web | 2 | 8080 | ClusterIP |
+| links | 2 | 8000 | ClusterIP |
+| links-db | 1 | 5432 | ClusterIP |
+| redirect | 3 | 8000 | ClusterIP |
+| analytics | 2 | 8000 | ClusterIP |
+| analytics-db | 1 | 5432 | ClusterIP |
+| analytics-worker | 2 | 8001 | ClusterIP |
+| redis | 1 | 6379 | ClusterIP |
+
+The gateway is the only component exposed outside the cluster. Its NodePort is `30711`. The other components communicate through Kubernetes Services and cluster DNS.
+
+### Personal deployment parameters
+
+The Kubernetes namespace is `snip-s0711`. The deployment uses:
+
+- Image tag: `1.0.1`
+- Short-code length: `6`
+- Redirect cache TTL: `30` seconds
+- Cleanup retention: `28` days
+- Redirect replicas: `3`
+- Analytics-worker replicas: `2`
+
+See `PARAMS.md` for the parameter calculations.
+
+### Prerequisites
+
+Install:
+
+- Docker Desktop
+- Minikube
+- kubectl
+- Git
+
+### 1. Start Minikube
+
+From the project directory, start a local cluster:
+
+```powershell
+minikube start --driver=docker
+```
+
+Check the cluster:
+
+```powershell
+kubectl get nodes
+```
+
+### 2. Build the application images
+
+Build the seven application images:
+
+```powershell
+docker build -t snip-gateway:1.0.1 .\services\gateway
+docker build -t snip-web:1.0.1 .\services\web
+docker build -t snip-links:1.0.1 .\services\links
+docker build -t snip-redirect:1.0.1 .\services\redirect
+docker build -t snip-analytics:1.0.1 .\services\analytics
+docker build -t snip-analytics-worker:1.0.1 .\services\analytics-worker
+docker build -t snip-cleanup:1.0.1 .\services\cleanup
+```
+
+Load the images into Minikube:
+
+```powershell
+minikube image load snip-gateway:1.0.1
+minikube image load snip-web:1.0.1
+minikube image load snip-links:1.0.1
+minikube image load snip-redirect:1.0.1
+minikube image load snip-analytics:1.0.1
+minikube image load snip-analytics-worker:1.0.1
+minikube image load snip-cleanup:1.0.1
+```
+
+The Kubernetes manifests use `imagePullPolicy: IfNotPresent`, allowing the cluster to use the locally loaded images.
+
+### 3. Deploy the application
+
+Apply all root-level Kubernetes manifests:
+
+```powershell
+kubectl apply -f .\k8s\
+```
+
+The manifests create the namespace, database Deployments and Services, application Deployments and Services, and gateway.
+
+Check the Deployments:
+
+```powershell
+kubectl get deployments -n snip-s0711
+```
+
+Check the Pods:
+
+```powershell
+kubectl get pods -n snip-s0711
+```
+
+Check the Services:
+
+```powershell
+kubectl get services -n snip-s0711
+```
+
+Wait for the application Deployments to become available:
+
+```powershell
+kubectl rollout status deployment/gateway -n snip-s0711
+kubectl rollout status deployment/web -n snip-s0711
+kubectl rollout status deployment/links -n snip-s0711
+kubectl rollout status deployment/redirect -n snip-s0711
+kubectl rollout status deployment/analytics -n snip-s0711
+kubectl rollout status deployment/analytics-worker -n snip-s0711
+```
+
+The database and Redis Deployments should also be running before the application is used.
+
+### 4. Access the application
+
+Start a Minikube Service tunnel:
+
+```powershell
+minikube service gateway -n snip-s0711 --url
+```
+
+Keep this PowerShell window open while using the application. Minikube prints a local URL; open that URL in a browser.
+
+The gateway routes frontend requests and API calls to the corresponding Services inside the cluster.
+
+### 5. Run the cleanup Pod
+
+The cleanup manifest is kept separately under `k8s/manual/` because cleanup is an on-demand task rather than a continuously running service.
+
+Run:
+
+```powershell
+kubectl apply -f .\k8s\manual\cleanup-pod.yaml
+```
+
+Inspect its status and logs:
+
+```powershell
+kubectl get pod cleanup -n snip-s0711
+kubectl logs cleanup -n snip-s0711
+```
+
+The Pod uses `restartPolicy: Never` and exits after deleting expired links and old raw click records.
+
+To run it again after it has completed, delete the existing Pod and apply the manifest again:
+
+```powershell
+kubectl delete pod cleanup -n snip-s0711
+kubectl apply -f .\k8s\manual\cleanup-pod.yaml
+```
+
+### 6. Scale application components
+
+For example, scale redirect from three to five replicas:
+
+```powershell
+kubectl scale deployment redirect --replicas=5 -n snip-s0711
+kubectl get pods -n snip-s0711 -l app.kubernetes.io/name=redirect
+```
+
+Restore the assignment configuration:
+
+```powershell
+kubectl scale deployment redirect --replicas=3 -n snip-s0711
+```
+
+### 7. Inspect logs and application status
+
+View logs for a Deployment:
+
+```powershell
+kubectl logs deployment/redirect -n snip-s0711
+kubectl logs deployment/links -n snip-s0711
+kubectl logs deployment/analytics-worker -n snip-s0711
+```
+
+Inspect application status through the gateway:
+
+```powershell
+$BASE_URL = "http://127.0.0.1:YOUR-TUNNEL-PORT"
+
+Invoke-RestMethod "$BASE_URL/api/links/_info"
+Invoke-RestMethod "$BASE_URL/r/_info"
+Invoke-RestMethod "$BASE_URL/api/stats/_info"
+```
+
+Replace `YOUR-TUNNEL-PORT` with the port printed by the Minikube tunnel command.
+
+### 8. Remove the Kubernetes deployment
+
+Delete the assignment namespace:
+
+```powershell
+kubectl delete namespace snip-s0711
+```
+
+This removes the namespace and all resources inside it. The assignment deliberately does not configure persistent volumes, so database data is lost when the database Pods are replaced or the namespace is deleted.
+
+### Kubernetes design notes
+
+- Each component is deployed independently, with its own Deployment and Service.
+- Kubernetes Services provide stable internal addresses while Pod IP addresses may change.
+- The gateway uses Kubernetes DNS at `10.96.0.10` and fully qualified Service names.
+- Redirect and links use a rolling-update strategy with `maxSurge: 1` and `maxUnavailable: 0`.
+- The cleanup Pod is managed separately from the normal application Deployments.
+- The assignment intentionally uses no PersistentVolumes, ConfigMaps, Secrets, probes, Jobs, or CronJobs, in accordance with its restrictions. Database passwords in the manifests are development-only values; a production deployment should use Kubernetes Secrets and persistent storage.
+- The deployment and failure experiments are documented in `evidence/`.
